@@ -15,14 +15,16 @@ namespace MMABooksTests
         public void ResetData()
         {
             db = new ProductDB();
-            DBCommand command = new DBCommand();
-            command.CommandText = "usp_testingResetProductData";
-            command.CommandType = CommandType.StoredProcedure;
+            DBCommand command = new()
+            {
+                CommandText = "usp_testingResetProductData",
+                CommandType = CommandType.StoredProcedure
+            };
             db.RunNonQueryProcedure(command);
         }
 
         [Test]
-        public void TestRetive()
+        public void TestRetrive()
         {
             //retrive a given product and assert the values in that db entry return expected values
             ProductProps p = (ProductProps)db.Retrieve(7);
@@ -32,7 +34,7 @@ namespace MMABooksTests
         }
 
         [Test]
-        public void TestRetiveAll()
+        public void TestRetriveAll()
         {
             //put all product props in a list and asser that is ti equal to the expected value
             List<ProductProps> list = (List<ProductProps>)db.RetrieveAll();
@@ -72,17 +74,17 @@ namespace MMABooksTests
         [Test]
         public void TestCreate()
         {
-            ProductProps pOne = new()
+            ProductProps p1 = new()
             {
                 ProductCode = "ZZZ1",
                 Description = "Book :)",
-                UnitPrice = 99.999m,
+                UnitPrice = 99.9999m,
                 OnHandQuantity = 999
             };
-            db.Create(pOne);
+            db.Create(p1);
 
-            ProductProps pTwo = (ProductProps)db.Retrieve(pOne.ProductId);
-            Assert.AreEqual(pOne.GetState(), pTwo.GetState());
+            ProductProps pTwo = (ProductProps)db.Retrieve(p1.ProductId);
+            Assert.AreEqual(p1.GetState(), pTwo.GetState());
         }
 
     }

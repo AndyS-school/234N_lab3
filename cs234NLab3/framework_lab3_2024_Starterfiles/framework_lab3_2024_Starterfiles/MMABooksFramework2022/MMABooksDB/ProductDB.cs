@@ -8,8 +8,6 @@ using System.Data.Common;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
-using MMABooksTools;
-using MMABooksProps;
 // *** I use an "alias" for the ado.net classes throughout my code
 // When I switch to an oracle database, I ONLY have to change the actual classes here
 using DBBase = MMABooksTools.BaseSQLDB;
@@ -53,6 +51,7 @@ namespace MMABooksDB
                 rowsAffected = RunNonQueryProcedure(command);
                 if (rowsAffected == 1)
                 {
+                    props.ProductId = (int)command.Parameters[0].Value;
                     props.ConcurrencyID = 1;
                     return props;
                 }
@@ -113,8 +112,8 @@ namespace MMABooksDB
         public IBaseProps Retrieve(object key)
         {
             DBDataReader data = null;
-            ProductProps props = new ProductProps();
-            DBCommand command = new DBCommand();
+            ProductProps props = new();
+            DBCommand command = new();
 
             command.CommandText = "usp_ProductSelect";
             command.CommandType = CommandType.StoredProcedure;
@@ -127,14 +126,8 @@ namespace MMABooksDB
 
                 if (!data.IsClosed)
                 {
-                    if (data.Read())
-                    {
-                        props.SetState(data);
-                    }
-                }
-                else
-                {
-                    throw new Exception("Record does not exist in the database.");
+                    if (data.Read()) props.SetState(data);
+                        else throw new Exception("Record does not exist in the database.");
                 }
                 return props;
             }
@@ -195,8 +188,10 @@ namespace MMABooksDB
             DBCommand command = new DBCommand();
             command.CommandText = "usp_ProductUpdate";
             command.CommandType = CommandType.StoredProcedure;
+
             command.Parameters.Add("prodId", DBDbType.Int32);
             command.Parameters.Add("desc_p", DBDbType.VarChar);
+            command.Parameters.Add("conCurrId", DBDbType.Int32);
             command.Parameters["prodId"].Value = props.ProductId;
             command.Parameters["desc_p"].Value = props.Description;
             command.Parameters["conCurrId"].Value = props.ConcurrencyID;

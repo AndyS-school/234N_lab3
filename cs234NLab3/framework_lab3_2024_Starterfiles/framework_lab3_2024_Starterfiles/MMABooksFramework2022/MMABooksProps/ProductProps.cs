@@ -38,6 +38,7 @@ namespace MMABooksProps
         public void SetState(string jsonString)
         {
             ProductProps p = JsonSerializer.Deserialize<ProductProps>(jsonString);
+            this.ProductId = p.ProductId;
             this.ProductCode = p.ProductCode;
             this.Description = p.Description;
             this.UnitPrice = p.UnitPrice;
@@ -48,6 +49,7 @@ namespace MMABooksProps
         public void SetState(DBDataReader dr)
         {
             this.ProductId = ((Int32)dr["ProductId"]);
+            this.ProductCode = (string)dr["ProductCode"];
             this.Description = (string)dr["Description"];
             this.UnitPrice = (decimal)dr["UnitPrice"];
             this.OnHandQuantity = (int)dr["OnHandQuantity"];
